@@ -84,6 +84,11 @@ jobs:
           SKIP_TESTS: "true"
         run: bash ./scripts/build-server.sh
 
+      - name: Expose bundled JRE libs to linuxdeploy
+        if: runner.os == 'Linux'
+        shell: bash
+        run: echo "LD_LIBRARY_PATH=$GITHUB_WORKSPACE/dist-server/jre/lib/server:$GITHUB_WORKSPACE/dist-server/jre/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+
       - name: Bundle cloudflared
         shell: bash
         run: |
