@@ -10,6 +10,7 @@ fi
 
 TAURI="$ROOT/desktop/src-tauri/tauri.conf.json"
 CARGO="$ROOT/desktop/src-tauri/Cargo.toml"
+LOCK="$ROOT/desktop/src-tauri/Cargo.lock"
 POM="$ROOT/server/pom.xml"
 PKG="$ROOT/web/package.json"
 
@@ -25,6 +26,18 @@ cargo = pathlib.Path("$CARGO").read_text()
 cargo = re.sub(r'^version = ".*"$', f'version = "{ver}"', cargo, count=1, flags=re.M)
 pathlib.Path("$CARGO").write_text(cargo)
 
+lock_path = pathlib.Path("$LOCK")
+lock = lock_path.read_text()
+lock, n = re.subn(
+    r'(name = "billing-desktop"\nversion = ")[^"]+(")',
+    rf'\g<1>{ver}\2',
+    lock,
+    count=1,
+)
+if n != 1:
+    raise SystemExit("Could not update billing-desktop version in Cargo.lock")
+lock_path.write_text(lock)
+
 pom = pathlib.Path("$POM").read_text()
 pom = re.sub(r'(<artifactId>billing-server</artifactId>\s*\n\s*<version>)[^<]+(</version>)', rf'\g<1>{ver}\2', pom, count=1)
 pathlib.Path("$POM").write_text(pom)
@@ -37,5 +50,6 @@ PY
 
 echo "  $TAURI"
 echo "  $CARGO"
+echo "  $LOCK"
 echo "  $POM"
 echo "  $PKG"
