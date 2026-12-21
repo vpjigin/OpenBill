@@ -80,6 +80,10 @@ Optional signing: set repository secrets for Apple / Windows / Tauri updater sig
 1. **Quick tunnel:** Admin → Server & access → start **Public link** (`*.trycloudflare.com` while running).
 2. **Production:** named Cloudflare tunnel to `http://127.0.0.1:8081`, token and URL in shop settings.
 
+Billing listens on `0.0.0.0:8080`. Wi‑Fi / LAN Start only opens the filter for private-network clients; Stop returns 403 to those clients. This computer (`127.0.0.1`) and the Cloudflare tunnel stay available either way.
+
+After LAN starts, the admin card calls `GET /api/admin/lan-status`. That looks up the current Wi-Fi address, tries `GET http://<lan-ip>:<port>/api/health` (3s), and inspects the firewall without admin rights. Start is never blocked by a failed check. `POST /api/admin/lan-fix` can allow the app on macOS or Windows after the owner approves admin rights.
+
 Only users with **Allow web sign-in** can log in over Wi‑Fi or public. Login is rate-limited (5 wrong attempts → 5-minute lock).
 
 ## Branding

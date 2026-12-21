@@ -54,4 +54,63 @@ public final class NetworkInfo {
         }
         return 2;
     }
+
+    public static boolean isLoopback(String ip) {
+        String n = normalize(ip);
+        if (n == null) {
+            return false;
+        }
+        if (n.startsWith("127.")) {
+            return true;
+        }
+        return n.equals("::1") || n.equals("0:0:0:0:0:0:0:1");
+    }
+
+    /** RFC 1918 addresses used on shop Wi-Fi: 10/8, 172.16/12, 192.168/16. */
+    public static boolean isPrivateLan(String ip) {
+        String n = normalize(ip);
+        if (n == null) {
+            return false;
+        }
+        String[] parts = n.split("\\.");
+        if (parts.length != 4) {
+            return false;
+        }
+        int[] oct = new int[4];
+        for (int i = 0; i < 4; i++) {
+            try {
+                oct[i] = Integer.parseInt(parts[i]);
+            } catch (NumberFormatException e) {
+                return false;
+            }
+            if (oct[i] < 0 || oct[i] > 255) {
+                return false;
+            }
+        }
+        if (oct[0] == 10) {
+            return true;
+        }
+        if (oct[0] == 192 && oct[1] == 168) {
+            return true;
+        }
+        return oct[0] == 172 && oct[1] >= 16 && oct[1] <= 31;
+    }
+
+    static String normalize(String ip) {
+        if (ip == null || ip.isBlank()) {
+            return null;
+        }
+        String n = ip.trim();
+        if (n.startsWith("[") && n.endsWith("]") && n.length() > 2) {
+            n = n.substring(1, n.length() - 1);
+        }
+        int zone = n.indexOf('%');
+        if (zone >= 0) {
+            n = n.substring(0, zone);
+        }
+        if (n.regionMatches(true, 0, "::ffff:", 0, 7)) {
+            n = n.substring(7);
+        }
+        return n;
+    }
 }

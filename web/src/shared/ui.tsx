@@ -65,11 +65,12 @@ export function Card({ title, actions, children, className = "" }: {
   );
 }
 
-export function Badge({ tone = "neutral", children }: { tone?: "ok" | "neutral" | "warn"; children: ReactNode }) {
+export function Badge({ tone = "neutral", children }: { tone?: "ok" | "neutral" | "warn" | "danger"; children: ReactNode }) {
   const tones = {
     ok: "bg-brand-soft text-brand",
     neutral: "bg-[#eef0ee] text-muted",
     warn: "bg-warn-bg text-warn-ink",
+    danger: "bg-[#fbf1ef] text-danger",
   };
   return <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
 }

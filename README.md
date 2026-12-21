@@ -59,8 +59,8 @@ OpenBill is billing software for Indian retail and small wholesale: GST invoices
  │  Tauri window ──► 127.0.0.1:9090  Admin app  (admin only)     │
  │                                                                │
  │  Spring Boot server ─── SQLite file (billing.db)               │
- │     ├─ 127.0.0.1:8080       Billing website · this computer   │  always on
- │     ├─ <LAN IP>:8080        Billing website · Wi-Fi / LAN     │  Start / Stop
+ │     ├─ 0.0.0.0:8080         Billing website · this computer   │  always on
+ │     │                       Wi-Fi / LAN allowed by filter     │  Start / Stop
  │     └─ 127.0.0.1:8081 ◄── cloudflared ◄── Public link         │  Start / Stop
  └────────────────────────────────────────────────────────────────┘
         ▲ counters, laptops, phones on the Wi-Fi      ▲ owner from anywhere

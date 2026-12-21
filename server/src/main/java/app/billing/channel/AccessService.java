@@ -1,6 +1,5 @@
 package app.billing.channel;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.catalina.Service;
@@ -21,9 +20,9 @@ import app.billing.settings.ShopSettings;
 
 /**
  * Starts/stops the two independent web-access channels at runtime:
- *  - Wi-Fi/LAN: binds billingPort on each LAN address of this computer.
+ *  - Wi-Fi/LAN: billing is already on 0.0.0.0:billingPort; this only flips the allow filter.
  *  - Public:    binds publicPort on 127.0.0.1 and runs the tunnel to it.
- * "This computer" (127.0.0.1:billingPort) is always on and is not managed here.
+ * "This computer" (loopback on billingPort) is always on and is not managed here.
  */
 @org.springframework.stereotype.Service
 public class AccessService {
@@ -35,17 +34,20 @@ public class AccessService {
     private final SettingsService settings;
     private final TunnelService tunnel;
     private final AuthService auth;
+    private final LanVisitTracker visits;
 
-    private final List<Connector> lanConnectors = new ArrayList<>();
+    private volatile boolean lanEnabled;
     private Connector publicConnector;
 
     public AccessService(ApplicationContext ctx, AppProperties props,
-                         SettingsService settings, TunnelService tunnel, AuthService auth) {
+                         SettingsService settings, TunnelService tunnel, AuthService auth,
+                         LanVisitTracker visits) {
         this.ctx = ctx;
         this.props = props;
         this.settings = settings;
         this.tunnel = tunnel;
         this.auth = auth;
+        this.visits = visits;
     }
 
     /** Restore what the admin had switched on before the last restart. */
@@ -53,9 +55,7 @@ public class AccessService {
     public void restore() {
         settings.find().ifPresent(s -> {
             try {
-                if (s.isLanEnabled()) {
-                    startLan();
-                }
+                lanEnabled = s.isLanEnabled();
                 if (s.isPublicEnabled()) {
                     startPublic();
                 }
@@ -68,45 +68,26 @@ public class AccessService {
     // ---- Wi-Fi / LAN ------------------------------------------------------------------------
 
     public synchronized List<String> startLan() {
-        if (!lanConnectors.isEmpty()) {
-            return lanAddresses();
-        }
-        List<String> ips = NetworkInfo.lanAddresses();
-        if (ips.isEmpty()) {
-            throw ApiException.conflict("No Wi-Fi or LAN network found on this computer.");
-        }
-        for (String ip : ips) {
-            Connector c = LocalBillingConnector.connector(ip, props.billingPort());
-            try {
-                tomcatService().addConnector(c);
-                lanConnectors.add(c);
-            } catch (RuntimeException e) {
-                log.warn("Could not listen on {}:{} - {}", ip, props.billingPort(), e.getMessage());
-                removeConnector(c); // Tomcat keeps a failed connector registered
-            }
-        }
-        if (lanConnectors.isEmpty()) {
-            throw ApiException.conflict("Port " + props.billingPort() + " is busy. Close the other program using it.");
-        }
         settings.update(s -> s.setLanEnabled(true));
+        lanEnabled = true;
+        visits.reset();
         return lanAddresses();
     }
 
     public synchronized void stopLan() {
-        for (Connector c : lanConnectors) {
-            removeConnector(c);
-        }
-        lanConnectors.clear();
+        lanEnabled = false;
         settings.update(s -> s.setLanEnabled(false));
         auth.revokeChannel(Channel.LAN);
+        visits.reset();
     }
 
-    public synchronized boolean lanRunning() {
-        return !lanConnectors.isEmpty();
+    public boolean lanRunning() {
+        return lanEnabled;
     }
 
-    public synchronized List<String> lanAddresses() {
-        return lanConnectors.stream().map(c -> String.valueOf(c.getProperty("address"))).toList();
+    /** Current shop-network addresses, looked up fresh on every dashboard refresh. */
+    public List<String> lanAddresses() {
+        return lanRunning() ? NetworkInfo.lanAddresses() : List.of();
     }
 
     // ---- Public -----------------------------------------------------------------------------

@@ -90,6 +90,16 @@ export interface ShopSettings {
   receiptShowLogo: boolean;
 }
 
+export type LanReachState = "BLOCKED" | "UNVERIFIED" | "CONNECTED" | "READY";
+
+export interface LanStatus {
+  state: LanReachState;
+  reasons: string[];
+  os: "mac" | "windows" | "linux" | "other";
+  canAutoFix: boolean;
+  port: number;
+}
+
 export type AccessChannel = "lan" | "public";
 
 export type PrinterKind = "SYSTEM" | "NETWORK";
@@ -115,6 +125,8 @@ export const adminApi = {
   access: () => api<AccessStatus>("/api/admin/access"),
   startAccess: (c: AccessChannel) => api<AccessStatus>(`/api/admin/access/${c}/start`, { method: "POST" }),
   stopAccess: (c: AccessChannel) => api<AccessStatus>(`/api/admin/access/${c}/stop`, { method: "POST" }),
+  lanStatus: () => api<LanStatus>("/api/admin/lan-status"),
+  lanFix: () => api<LanStatus>("/api/admin/lan-fix", { method: "POST" }),
   summary: () => api<Summary>("/api/admin/summary"),
   attention: () => api<AttentionItem[]>("/api/admin/attention"),
   devices: () => api<Device[]>("/api/admin/devices"),

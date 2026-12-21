@@ -417,9 +417,8 @@ class BillingFlowTest {
         login("owner", "newpass1", false);
 
         String adminAfterPw = login("owner", "newpass1", true);
-        int lanStartStatus = mvc.perform(auth(post("/api/admin/access/lan/start"), adminAfterPw).with(asAdmin()))
-                .andReturn().getResponse().getStatus();
-        assertThat(lanStartStatus).isIn(200, 409);
+        mvc.perform(auth(post("/api/admin/access/lan/start"), adminAfterPw).with(asAdmin()))
+                .andExpect(status().isOk());
 
         JsonNode activity = body(mvc.perform(auth(get("/api/admin/activity?limit=50"), adminAfterPw).with(asAdmin()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
@@ -435,9 +434,7 @@ class BillingFlowTest {
             }
         }
         assertThat(hasLogin).isTrue();
-        if (lanStartStatus == 200) {
-            assertThat(hasLan).isTrue();
-        }
+        assertThat(hasLan).isTrue();
 
         mvc.perform(auth(get("/api/admin/activity"), billingToken)).andExpect(status().isNotFound());
 

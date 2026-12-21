@@ -9,8 +9,9 @@ import app.billing.config.AppProperties;
 
 /**
  * The main connector (server.port) is the admin port on 127.0.0.1.
- * This adds the billing website for THIS computer: 127.0.0.1:billingPort — always on.
- * Wi-Fi and public connectors are added/removed at runtime by AccessService.
+ * This adds the billing website on 0.0.0.0:billingPort from startup.
+ * LAN on/off is enforced by {@link LanAccessFilter}, not by extra connectors.
+ * The public connector stays loopback-only and is added at runtime by AccessService.
  */
 @Component
 public class LocalBillingConnector implements WebServerFactoryCustomizer<TomcatServletWebServerFactory> {
@@ -23,7 +24,7 @@ public class LocalBillingConnector implements WebServerFactoryCustomizer<TomcatS
 
     @Override
     public void customize(TomcatServletWebServerFactory factory) {
-        factory.addAdditionalTomcatConnectors(connector("127.0.0.1", props.billingPort()));
+        factory.addAdditionalTomcatConnectors(connector("0.0.0.0", props.billingPort()));
     }
 
     static Connector connector(String address, int port) {

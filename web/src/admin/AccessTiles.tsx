@@ -1,11 +1,14 @@
 import { ErrorNote } from "../shared/ui";
 import { AccessTile } from "./AccessTile";
 import { adminApi } from "./adminApi";
+import { LanReachability } from "./LanReachability";
 import { useAccess } from "./useAccess";
+import { useLanStatus } from "./useLanStatus";
 
 /** The three channels side by side: This computer, Wi-Fi/LAN, Public. */
 export function AccessTiles() {
   const { status, busy, error, toggle } = useAccess();
+  const lan = useLanStatus(!!status?.lan.running);
   const open = (url: string) => {
     adminApi.openBilling(url).catch(() => undefined);
   };
@@ -31,6 +34,15 @@ export function AccessTiles() {
           onOpen={open}
           stoppedHint="Start to get the Wi-Fi link for other devices."
           note="Tip: reserve this computer's IP in your router so the link never changes."
+          extra={
+            <LanReachability
+              status={lan.status}
+              checking={lan.checking}
+              error={lan.error}
+              onCheckAgain={() => void lan.check()}
+              onStatus={lan.setStatus}
+            />
+          }
         />
         <AccessTile
           title="Public (internet)"

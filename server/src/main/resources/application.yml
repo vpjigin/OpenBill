@@ -4,7 +4,7 @@ app:
   data-dir: ${APP_DATA_DIR:${user.home}/.billing-app}
   # Admin UI + admin API. Always bound to 127.0.0.1 only.
   admin-port: 9090
-  # Billing website. 127.0.0.1 always; LAN addresses added when Wi-Fi access starts.
+  # Billing website. Bound to 0.0.0.0 from startup; LAN on/off is a request filter.
   billing-port: 8080
   # Loopback-only port the public tunnel (cloudflared) forwards to.
   public-port: 8081
@@ -16,6 +16,7 @@ app:
   admin-secret: ${APP_ADMIN_SECRET:}
 
 server:
+  # Admin connector only. Billing listens on 0.0.0.0:billing-port (see LocalBillingConnector).
   address: 127.0.0.1
   port: ${app.admin-port}
   shutdown: graceful

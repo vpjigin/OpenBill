@@ -30,6 +30,8 @@ import app.billing.auth.AuthService;
 import app.billing.auth.AuthToken;
 import app.billing.channel.AccessService;
 import app.billing.channel.Channel;
+import app.billing.channel.LanFixService;
+import app.billing.channel.LanStatusService;
 import app.billing.channel.TunnelService;
 import app.billing.backup.BackupService;
 import app.billing.common.ApiException;
@@ -59,11 +61,13 @@ public class AdminController {
     private final AttentionService attention;
     private final BackupService backups;
     private final ShopLogoService logos;
+    private final LanStatusService lanStatus;
+    private final LanFixService lanFix;
 
     public AdminController(AccessService access, TunnelService tunnel, AuthService auth, SettingsService settings,
                            InvoiceRepository invoices, UserService users, AppProperties props,
                            ActivityService activity, AttentionService attention, BackupService backups,
-                           ShopLogoService logos) {
+                           ShopLogoService logos, LanStatusService lanStatus, LanFixService lanFix) {
         this.access = access;
         this.tunnel = tunnel;
         this.auth = auth;
@@ -75,6 +79,8 @@ public class AdminController {
         this.attention = attention;
         this.backups = backups;
         this.logos = logos;
+        this.lanStatus = lanStatus;
+        this.lanFix = lanFix;
     }
 
     // ---- Access channels ---------------------------------------------------------------------
@@ -109,6 +115,16 @@ public class AdminController {
                 linkKind);
 
         return new AccessStatus(local, lan, pub);
+    }
+
+    @GetMapping("/lan-status")
+    public LanStatusService.LanStatus lanStatus() {
+        return lanStatus.check();
+    }
+
+    @PostMapping("/lan-fix")
+    public LanStatusService.LanStatus lanFix() {
+        return lanFix.apply();
     }
 
     @PostMapping("/access/lan/start")

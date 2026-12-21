@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Badge, Button } from "../shared/ui";
 import type { ChannelStatus } from "./adminApi";
@@ -17,6 +17,7 @@ export function AccessTile({
   onOpen,
   stoppedHint,
   note,
+  extra,
 }: {
   title: string;
   description: string;
@@ -27,6 +28,7 @@ export function AccessTile({
   onOpen: (url: string) => void;
   stoppedHint: string;
   note?: string;
+  extra?: ReactNode;
 }) {
   const [showQr, setShowQr] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -130,6 +132,8 @@ export function AccessTile({
       )}
 
       {!running && <span className="py-2 text-[13px] text-muted">{stoppedHint}</span>}
+
+      {running && extra}
 
       {note && running && <p className="m-0 text-xs leading-relaxed text-muted">{note}</p>}
 

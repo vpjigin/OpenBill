@@ -16,7 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Runs before Spring Security.
- *  1. Tags each request with its Channel (by local port / address).
+ *  1. Tags each request with its Channel (by local port, then loopback vs LAN client).
  *  2. Keeps the admin surface on the admin port only, and billing off the admin port.
  *  3. Serves the right single-page app for browser navigation (admin.html vs index.html).
  */
@@ -95,9 +95,6 @@ public class ChannelFilter extends OncePerRequestFilter {
         if (port == props.publicPort()) {
             return Channel.PUBLIC;
         }
-        String local = req.getLocalAddr();
-        boolean loopback = local != null && (local.startsWith("127.") || local.equals("::1")
-                || local.equals("0:0:0:0:0:0:0:1"));
-        return loopback ? Channel.LOCAL : Channel.LAN;
+        return NetworkInfo.isLoopback(req.getRemoteAddr()) ? Channel.LOCAL : Channel.LAN;
     }
 }
