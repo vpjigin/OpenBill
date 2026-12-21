@@ -1,6 +1,6 @@
 [package]
 name = "billing-desktop"
-version = "1.0.2"
+version = "1.0.3"
 description = "Desktop shell: runs the billing server and shows the admin app"
 edition = "2021"
 rust-version = "1.77"
