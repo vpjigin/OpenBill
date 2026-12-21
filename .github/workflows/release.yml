@@ -213,10 +213,11 @@ jobs:
           }
 
           upload_alias() {
-            local src="$1"
-            local dest="$2"
+            local src="$1" dest="$2"
+            local tmp="$RUNNER_TEMP/$dest"
+            cp "$src" "$tmp"
             echo "Uploading $src as $dest"
-            gh release upload "$TAG" "${src}#${dest}" --clobber
+            gh release upload "$TAG" "$tmp" --clobber
           }
 
           case "${{ matrix.name }}" in
@@ -244,7 +245,7 @@ jobs:
   publish:
     name: Publish release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ always() && needs.build.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     steps:
       - name: Mark GitHub Release as published
